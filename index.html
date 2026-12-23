@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usman</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;padding:40px 16px;background:#14213d;color:#fff;
+       font-family:"Trebuchet MS",Verdana,sans-serif;text-align:center}
+  h1{font-size:48px;margin:0 0 32px}
+  #buttons{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:18px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;max-width:100%;
+       padding:4px;overflow:hidden;text-decoration:none;font-weight:bold;font-size:16px;
+       color:#14213d;background:var(--c);border-radius:16px;
+       box-shadow:0 7px 0 var(--s);transition:transform .1s,box-shadow .1s}
+  .btn:hover{filter:brightness(1.08)}
+  .btn:active{transform:translateY(7px);box-shadow:0 0 0 var(--s)}
+  .btn:focus-visible{outline:3px solid #fff;outline-offset:4px}
+</style>
+</head>
+<body>
+<h1></h1>
+<div id="buttons"></div>
+
+<script>
+
+// text = надпись, link = ссылка, width = ширина, height = высота (в пикселях)
+// color = цвет кнопки, shadow = цвет тени
+const buttons = [
+  { text:"3д модель школы",  link:"school88.html", width:260, height:60, color:"#4ade80", shadow:"#15803d" },
+];
+// ===============================
+
+for (const b of buttons) {
+  const a = document.createElement("a");
+  a.className = "btn";
+  a.textContent = b.text;
+  a.href = b.link;
+  a.style.width = b.width + "px";
+  a.style.height = b.height + "px";
+  a.style.setProperty("--c", b.color);
+  a.style.setProperty("--s", b.shadow);
+  document.getElementById("buttons").appendChild(a);
+}
+</script>
+</body>
+</html>

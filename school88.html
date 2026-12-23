@@ -1,0 +1,113 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>3D-модель школы №88</title>
+<meta name="claude:search" content="html">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;--p:#fff;--t:#17324d}@media(prefers-color-scheme:dark){:root{color-scheme:dark;--p:#17324d;--t:#fff}}
+html,body{margin:0;height:100%;overflow:hidden;background:#9cc4ec;font:600 14px system-ui,sans-serif}canvas{display:block;touch-action:none}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));overflow-x:auto}
+button{flex:none;border:0;border-radius:8px;padding:11px 14px;background:var(--p);color:var(--t);font:inherit}</style></head><body>
+<nav><button data-v="0,.55,230">Всё</button><button data-v="0,.18,95,45">Старый корпус</button><button data-v="0,.25,115,-22">Новый корпус</button><button data-v="3.14,.5,180">Сзади</button><button data-v="0,1.5,210">Сверху</button><button id="s">Зима</button></nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const T=THREE,R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;document.body.prepend(R.domElement);
+const S=new T.Scene,C=new T.PerspectiveCamera(45,1,1,1500);S.background=new T.Color('#9cc4ec');
+S.add(new T.HemisphereLight('#ffffff','#776655',.75));
+const L=new T.DirectionalLight('#fff1d6',.6);L.position.set(60,120,90);L.castShadow=true;L.shadow.mapSize.set(2048,2048);Object.assign(L.shadow.camera,{left:-120,right:120,top:120,bottom:-120,far:400});S.add(L);
+const M={},m=c=>M[c]||(M[c]=new T.MeshLambertMaterial({color:c}));
+const G=new T.BoxGeometry(1,1,1);
+function box(x,y,z,w,h,d,c,p=S){const o=new T.Mesh(G,m(c));o.scale.set(w,h,d);o.position.set(x,y+h/2,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+function cyl(x,y,z,r,h,c,r2=r,n=10){const o=new T.Mesh(new T.CylinderGeometry(r2,r,h,n),m(c));o.position.set(x,y+h/2,z);o.castShadow=true;S.add(o);return o}
+/* двускатная крыша: конёк вдоль X (или Z при turn) */
+function gable(x,y,z,len,span,h,c,turn){const s=new T.Shape;s.moveTo(-span/2,0);s.lineTo(span/2,0);s.lineTo(0,h);
+const g=new T.ExtrudeGeometry(s,{depth:len,bevelEnabled:false});g.translate(0,0,-len/2);const o=new T.Mesh(g,m(c));o.position.set(x,y,z);o.rotation.y=turn?0:Math.PI/2;o.castShadow=true;S.add(o);return o}
+/* окно: rot 0 вперёд, PI назад, ±PI/2 вбок */
+function win(x,y,z,rot=0,w=2,h=2.2,f='#f4f4f0',bars){const g=new T.Group;g.position.set(x,y,z);g.rotation.y=rot;S.add(g);
+box(0,0,0,w,h,.2,f,g);box(0,.15,.06,w-.3,h-.3,.2,'#34495e',g);box(0,0,.12,.1,h,.15,f,g);box(0,h*.68,.12,w,.1,.15,f,g);box(0,-.15,.1,w+.3,.15,.4,'#8d8d8d',g);
+if(bars)for(let i=-2;i<3;i++)box(i*w/5,0,.25,.07,h,.07,'#333',g)}
+function sign(x,y,z,w){const c=document.createElement('canvas');c.width=1024;c.height=80;const k=c.getContext('2d');k.fillStyle='#e8cf8a';k.fillRect(0,0,1024,80);k.fillStyle='#14479c';k.font='bold 52px serif';k.textAlign='center';k.fillText('БИЛИМ ОРДОСУНА КОШ КЕЛИНИЗДЕР!',512,58,990);
+const o=new T.Mesh(new T.PlaneGeometry(w,w*80/1024),new T.MeshBasicMaterial({map:new T.CanvasTexture(c)}));o.position.set(x,y,z);S.add(o)}
+const snow=[],green=[];
+function cover(o){snow.push(o);o.visible=false}
+/* земля, плитка, дороги */
+const ground=box(0,-1,0,190,1,170,'#b9a98a');
+for(let i=-13;i<14;i++)for(let j=0;j<12;j++)box(i*2,0,55+j*2,2,.08,2,(i+j)&1?'#c9827c':'#e6dccb');
+box(4,0,-6,44,.1,30,'#8d4b40');box(-84,0,0,10,.05,170,'#777b80');box(84,0,0,10,.05,170,'#777b80');box(0,0,82,178,.05,6,'#777b80');
+[[-55,58],[50,58],[-48,-5]].forEach(a=>box(a[0],0,a[1],34,.12,26,'#7f9c55'));
+/* СТАРЫЙ КОРПУС */
+const Z=38;
+function wing(a,b){const w=b-a,x=(a+b)/2;box(x,0,Z,w,12,14,'#e8a6a8');box(x,0,Z,w+.3,1,14.3,'#9a9a9a');box(x,11.7,Z,w+1,.4,15,'#5b4332');gable(x,12,Z,w+1,16,3.6,'#8e9c97');cover(gable(x,12.25,Z,w,15,3.6,'#f4f7fa'));
+for(let X=a+2.3;X<b-1;X+=3.6)for(let f=0;f<3;f++){const y=1.6+f*3.6;win(X,y,Z+7,0,2.3,2.3,'#f4f4f0',!f);win(X,y,Z-7,Math.PI,2.3,2.3);if(X+3.6<b-1)box(X+1.8,y,Z+7,1.2,2.3,.15,'#f1ede4')}
+for(let X=a;X<=b;X+=w/(b>0?4:1))box(X,0,Z+7.1,.7,11.8,.3,'#f1ede4')}
+wing(-34,-22);wing(-6,38);
+box(-14,0,Z+1,16,13.6,14,'#f3f0e8');gable(-14,13.6,Z+1,14.6,17,3.8,'#5b4332',1);gable(-14,13.62,Z+1.2,14.6,16,3.5,'#f3f0e8',1);
+for(let i=-2;i<3;i++)for(let f=1;f<3;f++)win(-14+i*3,1.6+f*3.7,Z+8,0,1.6,2.6);
+[-17,-11].forEach(x=>box(x,14.2,Z+8.6,1.4,1.4,.2,'#333'));
+for(let y=1;y<13;y+=.9)box(-14,y,Z+8,16.1,.06,.05,'#c9c5bb');
+win(-14,.8,Z+8,0,4,3.6);win(-20,1,Z+8,0,2,2.8);win(-8,1,Z+8,0,2,2.8);
+box(-14,4.4,Z+10,23,1.3,5,'#f6f6f2');sign(-14,5.05,Z+12.55,19);
+for(let x=-23;x<=-5;x+=6)cyl(x,0,Z+11.8,.3,4.4,'#f1f1ee');
+for(let i=0;i<3;i++)box(-14,0,Z+13+i*.7,14,.75-i*.25,.8,'#aaa');
+for(let x=-6;x<=1;x+=.7)box(x,0,Z+12,.08,1.4,.08,'#222');box(-2.5,1.4,Z+12,7,.1,.1,'#222');
+/* спортзал и круглая пристройка */
+box(-45,0,27,20,7,15,'#e3b0aa');gable(-45,7,27,21,16,2.2,'#dfe3e6');box(-38,0,14,12,4,8,'#f0ede6');cyl(-44,0,14,4,4,'#f0ede6',4,20);cyl(-44,4,14,4.4,.5,'#d8dcdf',4.4,20);
+for(let i=0;i<4;i++)win(-52+i*4.5,2,34.5,0,2.2,3.5);
+/* НОВЫЙ КОРПУС */
+const W='#efeee8',D='#3d3936';
+function block(x,z,w,d,h){box(x,0,z,w,h,d,W);box(x,0,z,w+.3,1,d+.3,'#777');box(x,h-.9,z,w+.8,1.3,d+.8,D);box(x,h+.4,z,w-1,.15,d-1,'#60656b');cover(box(x,h+.56,z,w-1.5,.15,d-1.5,'#f4f7fa'))}
+block(-9,-33,70,14,13);
+for(let x=-41;x<25;x+=3.7){for(let f=0;f<3;f++){const y=1.7+f*3.2;if(Math.abs(x+5)>9)win(x,y,-26,0,1.7,2,D);win(x,y,-40,Math.PI,1.7,2,D)}}
+[-44,-29,-17,10,25].forEach(x=>box(x,0,-25.9,.35,12.5,.3,D));
+win(-42,1.5,-26,0,2.6,10,D);
+win(-4,5.2,-25.8,0,16,6.6,D);for(let x=-10;x<3;x+=2.2)box(x,5.2,-25.55,.12,6.6,.1,D);
+box(-4,4,-23.5,18,.9,5,D);sign(-4,4.45,-20.95,17);
+[-12,4].forEach(x=>cyl(x,0,-22,.25,4,D));win(-4,.2,-25.8,0,6,3.4,D);
+for(let i=0;i<4;i++)box(-4,0,-20.5+i*.6,12,.8-i*.2,.7,'#999');
+/* блок спортзала */
+block(36,-23,20,34,14);
+[-32,-20,-10].forEach(z=>win(25.9,3,z,-Math.PI/2,2.2,8,D));
+win(31,2,-6,0,3,10,D);[31,42].forEach(x=>{win(x,.2,-5.9,0,2.6,3,D);box(x,3.5,-4.5,5,.3,3,D);[-2,2].forEach(k=>cyl(x+k,0,-3.4,.12,3.5,D))});
+/* задние крылья */
+block(26,-52,16,26,9);block(33,-72,28,15,11);
+for(let z=-62;z<-42;z+=4)for(let y of[1.5,5]){win(18,y,z,-Math.PI/2,1.8,2,D);win(34,y,z,Math.PI/2,1.8,2,D)}
+for(let x=24;x<45;x+=6)win(x,2.5,-79.5,Math.PI,3,6,D);
+for(let i=0;i<12;i++)box(47.5,i*.8,-34+i*.7,2.5,.15,1,'#222');
+/* солнечные панели */
+function panel(x,y,z){const o=box(x,y,z,3,.15,2,'#1d2a4a');o.rotation.x=.3}
+for(let z=-36;z<-10;z+=2.6){panel(32,14.8,z);panel(38,14.8,z)}
+for(let x=-40;x<22;x+=3.4){panel(x,13.8,-30);if(x%2)box(x,13.5,-37,1.5,1.5,1.5,D)}
+/* красная арка и шатёр */
+[-8,0].forEach(x=>box(x,0,-13,1,4,1,'#c8312b'));box(-4,4,-13,9,1.3,1,'#c8312b');
+for(let x of[-6,-2])for(let z of[-10,-7])cyl(x,0,z,.08,2.4,'#ccc');cyl(-4,2.4,-8.5,3.2,1,'#fff',.1,4).rotation.y=Math.PI/4;
+/* флаг */
+cyl(-28,0,50,.15,16,'#bbb');box(-26,13,50,4,2.6,.1,'#d8232a');cyl(-26,13.7,50.1,.7,.05,'#ffd21f',.7,16).rotation.x=Math.PI/2;
+/* качели-скамейка */
+box(32,1,58,5,.3,1.4,'#a3262c');box(32,1.3,57.4,5,1.2,.2,'#a3262c');box(32,4,58,5.6,.2,2.4,'#444');[29.3,34.7].forEach(x=>box(x,0,58,.2,4,.2,'#ccc'));
+/* спортплощадка */
+box(64,0,-42,24,.15,40,'#8a6f62');for(let z=-62;z<=-22;z+=4)[52,76].forEach(x=>box(x,0,z,.2,4,.2,'#2e6b52'));
+[52,76].forEach(x=>[2,4].forEach(y=>box(x,y,-42,.1,.1,40,'#2e6b52')));[-62,-22].forEach(z=>[2,4].forEach(y=>box(64,y,z,24,.1,.1,'#2e6b52')));
+/* деревья */
+function tree(x,z,fir){cyl(x,0,z,.3,2,'#6b4a32');const o=fir?cyl(x,1,z,1.3,4,'#2f5d3a',0):new T.Mesh(new T.IcosahedronGeometry(2,0),m('#5e8c3e'));if(!fir){o.position.set(x,3.5,z);o.castShadow=true;S.add(o);green.push(o);for(let a of[-.6,.6])cyl(x+a,1.6,z,.12,2.6,'#6b4a32').rotation.z=-a}}
+for(let x=-36;x<20;x+=7)for(let z of[6,13,20])tree(x+(z%2)*2,z);
+for(let x=-68;x<-36;x+=6)for(let z of[50,58,66])tree(x+z%5,z);
+for(let x=40;x<68;x+=7)for(let z of[52,62,70])tree(x,z+x%3);
+for(let x=-42;x<-10;x+=3)tree(x,-22,1);for(let z=-70;z<-12;z+=7)tree(-52,z,1);
+[-22,-6].forEach(x=>tree(x-20,48,1));
+/* дома и высотки вокруг */
+let r=7;const n=()=>(r=r*16807%2147483647)/2147483647;
+const cols=['#e8dcc4','#d9c2a5','#cfd4d8','#e6c9b4'],roofs=['#a8483a','#4d7186','#6f7275','#54795a'];
+for(let x=-160;x<=160;x+=13)for(let z=-170;z<=130;z+=13){if(Math.abs(x)<98&&z>-96&&z<92)continue;const X=x+n()*4,Z2=z+n()*4,h=3+n()*3,c=roofs[n()*4|0];box(X,0,Z2,8,h,7,cols[n()*4|0]);gable(X,h,Z2,8.6,8,2.6,c,n()>.5);cover(gable(X,h+.2,Z2,8,7,2.6,'#f4f7fa'))}
+[-140,-90,-20,60,125].forEach((x,i)=>{const h=30+i%3*9;box(x,0,-215,30,h,14,'#c9b9a4');for(let y=4;y<h;y+=4)box(x,y,-207.9,28,1.6,.2,'#54616e')});
+box(0,-1.2,-20,360,1,340,'#a39a86');
+/* камера */
+let th=.35,ph=.55,d=230,tz=0;const P=new Map;let pinch=0;
+function cam(){C.position.set(d*Math.sin(th)*Math.cos(ph),d*Math.sin(ph),tz+d*Math.cos(th)*Math.cos(ph));C.lookAt(0,5,tz);R.render(S,C)}
+function size(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.fov=C.aspect<1?60:40;C.updateProjectionMatrix();cam()}
+const zoom=k=>d=Math.max(30,Math.min(420,d*k)),E=R.domElement;
+E.onpointerdown=e=>{E.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);pinch=0};
+E.onpointerup=E.onpointercancel=e=>{P.delete(e.pointerId);pinch=0};
+E.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;if(P.size<2){th-=(e.clientX-o[0])*.007;ph=Math.max(.06,Math.min(1.5,ph+(e.clientY-o[1])*.005))}P.set(e.pointerId,[e.clientX,e.clientY]);
+if(P.size>1){const[a,b]=[...P.values()],l=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom(pinch/l);pinch=l}cam()};
+E.onwheel=e=>{zoom(e.deltaY>0?1.1:.9);cam()};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{[th,ph,d,tz=0]=b.dataset.v.split(',').map(Number);cam()});
+let w=false;s.onclick=()=>{w=!w;s.textContent=w?'Лето':'Зима';snow.forEach(o=>o.visible=w);green.forEach(o=>o.visible=!w);ground.material=m(w?'#e9eef3':'#b9a98a');S.background.set(w?'#d9cdb9':'#9cc4ec');cam()};
+addEventListener('resize',size);size();
+</script></body></html>
